@@ -1,0 +1,22 @@
+import clsx from 'clsx'
+import {IoMdAdd} from 'react-icons/io'
+
+const TaskTitle = ({label, className, onAddClick}) => {
+  return (
+    <div className='w-full h-10 md:h-12 px-2 md:px-4 rounded bg-white flex items-center justify-between'>
+      <div className='flex gap-2 items-center'>
+        <div className={clsx('w-4 h-4 rounded-full ', className)} />
+        <p className='text-sm md:text-base text-gray-600'>{label}</p>
+      </div>
+
+      <button
+        className='hidden md:block'
+        onClick={onAddClick} // attach onClick here
+      >
+        <IoMdAdd className='text-lg text-black cursor-pointer' />
+      </button>
+    </div>
+  )
+}
+
+export default TaskTitle
