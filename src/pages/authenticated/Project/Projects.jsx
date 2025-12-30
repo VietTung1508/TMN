@@ -1,6 +1,6 @@
-import {useEffect, useState} from 'react'
+import {useState} from 'react'
 import {FaList} from 'react-icons/fa'
-import {MdGridView} from 'react-icons/md'
+import {MdGridView, MdEdit, MdDelete} from 'react-icons/md'
 import {IoMdAdd} from 'react-icons/io'
 import {useNavigate} from 'react-router-dom'
 import Loading from '../../../components/Loader'
@@ -12,8 +12,15 @@ import UserInfo from '../../../components/UserInfo'
 import clsx from 'clsx'
 import {BGS} from '../../../utils'
 import dayjs from 'dayjs'
+import {toast} from 'sonner'
+import ConfirmatioDialog from '../../../components/Dialogs'
 import AddProject from './componets/AddProject'
-import {useGetProjectsQuery} from '../../../redux/slices/api/projectApiSlice'
+import UpdateProject from './componets/UpdateProject'
+import {
+  useGetProjectsQuery,
+  useUpdateProjectMutation,
+  useDeleteProjectMutation,
+} from '../../../redux/slices/api/projectApiSlice'
 
 const TABS = [
   {title: 'Grid View', icon: <MdGridView />},
@@ -30,10 +37,15 @@ const Projects = () => {
   const navigate = useNavigate()
   const [selected, setSelected] = useState(0)
   const [paramsApi, setParamsApi] = useState({page: 1, perPage: 6})
-  const [totalItems, setTotalItems] = useState(0)
   const [open, setOpen] = useState(false)
+  const [updateOpen, setUpdateOpen] = useState(false)
+  const [selectedProject, setSelectedProject] = useState(null)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deleteProjectData, setDeleteProjectData] = useState(null)
   const {data: projectData, isLoading: isLoadingProjects} =
     useGetProjectsQuery()
+  const [updateProject] = useUpdateProjectMutation()
+  const [deleteProject] = useDeleteProjectMutation()
   const projects = projectData?.data
 
   const projectColumns = [
@@ -137,6 +149,27 @@ const Projects = () => {
     setParamsApi((prev) => ({...prev, ...newParams}))
   }
 
+  const handleEditProject = (project) => {
+    setSelectedProject(project)
+    setUpdateOpen(true)
+  }
+
+  const handleDeleteProject = (project) => {
+    setDeleteProjectData(project)
+    setDeleteDialogOpen(true)
+  }
+
+  const confirmDeleteProject = async () => {
+    try {
+      await deleteProject(deleteProjectData.id).unwrap()
+      toast.success('Project deleted successfully!')
+      setDeleteDialogOpen(false)
+      setDeleteProjectData(null)
+    } catch (err) {
+      toast.error(err?.data?.message || err.error)
+    }
+  }
+
   if (isLoadingProjects)
     return (
       <div className='py-10'>
@@ -164,26 +197,48 @@ const Projects = () => {
               projects?.map((project) => (
                 <div
                   key={project._id}
-                  className='p-4 bg-white rounded-xl shadow hover:shadow-md transition cursor-pointer'
-                  onClick={() => navigate(`/projects/${project.id}`)}
+                  className='p-4 bg-white rounded-xl shadow hover:shadow-md transition relative'
                 >
                   <div className='flex items-center justify-between mb-2'>
                     <h3 className='font-semibold text-lg line-clamp-1'>
                       {project.name}
                     </h3>
-                    <span
-                      className={clsx(
-                        'capitalize text-xs px-2 py-1 rounded-full text-white',
-                        STATUS_STYLE[project.status]
-                      )}
-                    >
-                      {project.status}
-                    </span>
+                    <div className='flex gap-2'>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleEditProject(project)
+                        }}
+                        className='text-blue-600 hover:text-blue-800'
+                      >
+                        <MdEdit size={18} />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleDeleteProject(project)
+                        }}
+                        className='text-red-600 hover:text-red-800'
+                      >
+                        <MdDelete size={18} />
+                      </button>
+                      <span
+                        className={clsx(
+                          'capitalize text-xs px-2 py-1 rounded-full text-white',
+                          STATUS_STYLE[project.status]
+                        )}
+                      >
+                        {project.status}
+                      </span>
+                    </div>
                   </div>
                   <p className='text-sm text-gray-600 line-clamp-2 mb-3'>
                     {project.description}
                   </p>
-                  <div className='flex items-center justify-between text-sm text-gray-600'>
+                  <div
+                    className='flex items-center justify-between text-sm text-gray-600 cursor-pointer'
+                    onClick={() => navigate(`/projects/${project.id}`)}
+                  >
                     <span>
                       {dayjs(project.start_date).format('DD/MM/YYYY')} - {''}
                       {dayjs(project.end_date).format('DD/MM/YYYY')}
@@ -219,6 +274,18 @@ const Projects = () => {
       </Tabs>
 
       <AddProject open={open} setOpen={setOpen} />
+      <UpdateProject
+        open={updateOpen}
+        setOpen={setUpdateOpen}
+        project={selectedProject}
+        updateProject={updateProject}
+      />
+      <ConfirmatioDialog
+        open={deleteDialogOpen}
+        setOpen={setDeleteDialogOpen}
+        msg='Are you sure you want to delete this project?'
+        onClick={confirmDeleteProject}
+      />
     </div>
   )
 }

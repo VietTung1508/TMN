@@ -1,6 +1,11 @@
 import {useEffect, useState, Fragment} from 'react'
 import {FaList} from 'react-icons/fa'
-import {MdGridView, MdOutlineCalendarToday} from 'react-icons/md'
+import {
+  MdGridView,
+  MdOutlineCalendarToday,
+  MdEdit,
+  MdDelete,
+} from 'react-icons/md'
 import {IoMdAdd} from 'react-icons/io'
 import {useNavigate} from 'react-router-dom'
 import Loading from '../../../components/Loader'
@@ -10,6 +15,8 @@ import Table from '../../../components/Table'
 import clsx from 'clsx'
 import Button from '../../../components/Button'
 import dayjs from 'dayjs'
+import {toast} from 'sonner'
+import ConfirmatioDialog from '../../../components/Dialogs'
 import {
   Listbox,
   ListboxButton,
@@ -22,8 +29,11 @@ import {useGetProjectsQuery} from '../../../redux/slices/api/projectApiSlice'
 import {
   useCreateSrpintProjectMutation,
   useGetSrpintsProjectQuery,
+  useUpdateSrpintProjectMutation,
+  useDeleteSrpintProjectMutation,
 } from '../../../redux/slices/api/sprintApiSlice'
 import AddSprint from './components/AddSprint'
+import UpdateSprint from './components/UpdateSprint'
 import {useSelector} from 'react-redux'
 
 const TABS = [
@@ -46,7 +56,13 @@ const Sprints = () => {
 
   const {data: projectData, isLoading: loadingProjects} = useGetProjectsQuery()
   const [createSprint] = useCreateSrpintProjectMutation()
+  const [updateSprint] = useUpdateSrpintProjectMutation()
+  const [deleteSprint] = useDeleteSrpintProjectMutation()
   const [selectedProject, setSelectedProject] = useState(null)
+  const [updateOpen, setUpdateOpen] = useState(false)
+  const [selectedSprint, setSelectedSprint] = useState(null)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deleteSprintData, setDeleteSprintData] = useState(null)
 
   const {data: sprintApiData, isLoading: loadingSprints} =
     useGetSrpintsProjectQuery(selectedProject?.id, {
@@ -67,6 +83,30 @@ const Sprints = () => {
       setSelectedProject(projectData.data[0])
     }
   }, [projectData])
+
+  const handleEditSprint = (sprint) => {
+    setSelectedSprint(sprint)
+    setUpdateOpen(true)
+  }
+
+  const handleDeleteSprint = (sprint) => {
+    setDeleteSprintData(sprint)
+    setDeleteDialogOpen(true)
+  }
+
+  const confirmDeleteSprint = async () => {
+    try {
+      await deleteSprint({
+        projectId: selectedProject.id,
+        sprintId: deleteSprintData.id,
+      }).unwrap()
+      toast.success('Sprint deleted successfully!')
+      setDeleteDialogOpen(false)
+      setDeleteSprintData(null)
+    } catch (err) {
+      toast.error(err?.data?.message || err.error)
+    }
+  }
 
   const sprintColumns = [
     {
@@ -194,33 +234,59 @@ const Sprints = () => {
               {sprintApiData?.data?.map((sprint) => (
                 <div
                   key={sprint.id}
-                  className='p-4 bg-white rounded-xl shadow-sm border hover:shadow-md cursor-pointer transition'
-                  onClick={() =>
-                    navigate(
-                      `/sprint/${sprint.id}?projectId=${selectedProject?.id}`
-                    )
-                  }
+                  className='p-4 bg-white rounded-xl shadow-sm border hover:shadow-md transition relative'
                 >
                   <div className='flex justify-between items-center mb-2'>
                     <h3 className='font-semibold text-gray-800 line-clamp-1'>
                       {sprint.name}
                     </h3>
-                    <span
-                      className={clsx('text-xs font-medium px-2 py-1 rounded', {
-                        'bg-blue-100 text-blue-700': sprint.status === 'active',
-                        'bg-green-100 text-green-700':
-                          sprint.status === 'completed',
-                        'bg-red-100 text-red-700':
-                          sprint.status === 'cancelled',
-                        'bg-yellow-100 text-yellow-700':
-                          sprint.status === 'planned',
-                      })}
-                    >
-                      {sprint.status.toUpperCase()}
-                    </span>
+                    <div className='flex gap-2'>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleEditSprint(sprint)
+                        }}
+                        className='text-blue-600 hover:text-blue-800'
+                      >
+                        <MdEdit size={18} />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleDeleteSprint(sprint)
+                        }}
+                        className='text-red-600 hover:text-red-800'
+                      >
+                        <MdDelete size={18} />
+                      </button>
+                      <span
+                        className={clsx(
+                          'text-xs font-medium px-2 py-1 rounded',
+                          {
+                            'bg-blue-100 text-blue-700':
+                              sprint.status === 'active',
+                            'bg-green-100 text-green-700':
+                              sprint.status === 'completed',
+                            'bg-red-100 text-red-700':
+                              sprint.status === 'cancelled',
+                            'bg-yellow-100 text-yellow-700':
+                              sprint.status === 'planned',
+                          }
+                        )}
+                      >
+                        {sprint.status.toUpperCase()}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className='flex justify-between text-sm text-gray-600'>
+                  <div
+                    className='flex justify-between text-sm text-gray-600 cursor-pointer'
+                    onClick={() =>
+                      navigate(
+                        `/sprint/${sprint.id}?projectId=${selectedProject?.id}`
+                      )
+                    }
+                  >
                     <div className='flex flex-col gap-1'>
                       <p className='text-green-500'>Started</p>
                       {dayjs(sprint.start_date).format('DD/MM/YYYY')}
@@ -259,6 +325,19 @@ const Sprints = () => {
         setOpen={setOpen}
         projectId={selectedProject?.id ?? projectData?.data[0].id}
         createSprint={createSprint}
+      />
+      <UpdateSprint
+        open={updateOpen}
+        setOpen={setUpdateOpen}
+        sprint={selectedSprint}
+        projectId={selectedProject?.id}
+        updateSprint={updateSprint}
+      />
+      <ConfirmatioDialog
+        open={deleteDialogOpen}
+        setOpen={setDeleteDialogOpen}
+        msg='Are you sure you want to delete this sprint?'
+        onClick={confirmDeleteSprint}
       />
     </div>
   )

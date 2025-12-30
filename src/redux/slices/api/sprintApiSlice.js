@@ -28,20 +28,32 @@ export const sprintApiSlice = apiSlice.injectEndpoints({
         url: `${AUTH_URL}/projects/${projectId}/sprints/${sprintId}`,
         method: 'GET',
       }),
+      providesTags: (result, error, {sprintId}) => [
+        {type: 'Sprint', id: sprintId},
+      ],
     }),
 
     updateSrpintProject: builder.mutation({
-      query: ({}) => ({
+      query: ({projectId, sprintId, data}) => ({
         url: `${AUTH_URL}/projects/${projectId}/sprints/${sprintId}`,
         method: 'PUT',
+        body: data,
       }),
+      invalidatesTags: (result, error, {projectId, sprintId}) => [
+        {type: 'Sprint', id: projectId},
+        {type: 'Sprint', id: sprintId},
+      ],
     }),
 
     deleteSrpintProject: builder.mutation({
-      query: ({}) => ({
+      query: ({projectId, sprintId}) => ({
         url: `${AUTH_URL}/projects/${projectId}/sprints/${sprintId}`,
         method: 'DELETE',
       }),
+      invalidatesTags: (result, error, {projectId, sprintId}) => [
+        {type: 'Sprint', id: projectId},
+        {type: 'Sprint', id: sprintId},
+      ],
     }),
   }),
 })

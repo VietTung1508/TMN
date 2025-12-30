@@ -42,7 +42,7 @@ const AddProject = ({open, setOpen}) => {
       setOpen(false)
       reset()
     } catch (e) {
-      toast.error(err?.data?.message || err.error)
+      toast.error(e?.data?.message || e.error)
     }
   }
 

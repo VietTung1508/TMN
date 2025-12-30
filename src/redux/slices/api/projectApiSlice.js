@@ -17,6 +17,7 @@ export const projectApiSlice = apiSlice.injectEndpoints({
         url: `${AUTH_URL}/projects`,
         method: 'GET',
       }),
+      providesTags: ['Project'],
     }),
 
     getProjectDetail: builder.query({
@@ -24,13 +25,19 @@ export const projectApiSlice = apiSlice.injectEndpoints({
         url: `${AUTH_URL}/projects/${id}`,
         method: 'GET',
       }),
+      providesTags: (result, error, id) => [{type: 'Project', id}],
     }),
 
     updateProject: builder.mutation({
-      query: (id) => ({
+      query: ({id, data}) => ({
         url: `${AUTH_URL}/projects/${id}`,
         method: 'PUT',
+        body: data,
       }),
+      invalidatesTags: (result, error, {id}) => [
+        {type: 'Project', id},
+        'Project',
+      ],
     }),
 
     deleteProject: builder.mutation({
@@ -38,6 +45,10 @@ export const projectApiSlice = apiSlice.injectEndpoints({
         url: `${AUTH_URL}/projects/${id}`,
         method: 'DELETE',
       }),
+      invalidatesTags: (result, error, id) => [
+        {type: 'Project', id},
+        'Project',
+      ],
     }),
   }),
 })
