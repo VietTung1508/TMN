@@ -11,12 +11,13 @@ import {FaNewspaper} from 'react-icons/fa'
 import {FaArrowsToDot} from 'react-icons/fa6'
 import moment from 'moment'
 import clsx from 'clsx'
-import {summary} from '../../../assets/data'
 import {BGS, PRIOTITYSTYELS, TASK_TYPE, getInitials} from '../../../utils'
 import UserInfo from '../../../components/UserInfo'
 import {Chart} from '../../../components/Chart'
 import {DataTable} from '../../../components/DataTable'
 import {useGetTasksQuery} from '../../../redux/slices/api/taskApiSlice'
+import { useDashboardQuery } from '../../../redux/slices/api/dashboardApiSlice'
+import { useGetMembersQuery } from '../../../redux/slices/api/memberApiSlice'
 
 const ICONS = {
   high: <MdKeyboardDoubleArrowUp />,
@@ -25,32 +26,34 @@ const ICONS = {
 }
 
 const Dashboard = () => {
-  const totals = summary.tasks
   const {data: tasks} = useGetTasksQuery()
-
+  const {data: dashboardOverview} = useDashboardQuery()
+  const { data: users } = useGetMembersQuery(undefined, {
+  refetchOnMountOrArgChange: true,
+})
+  
   const stats = [
     {
       label: 'TOTAL TASK',
-      total: summary?.totalTasks || 0,
+      total: dashboardOverview?.overview?.total_tasks || 0,
       icon: <FaNewspaper />,
       bg: 'bg-blue-700',
     },
     {
       label: 'COMPLETED TASK',
-      total: totals['completed'] || 0,
+      total: dashboardOverview?.tasks_by_status?.COMPLETED || 0,
       icon: <MdAdminPanelSettings />,
       bg: 'bg-emerald-700',
     },
     {
       label: 'TASK IN PROGRESS',
-      total: totals['in progress'] || 0,
+      total: dashboardOverview?.tasks_by_status?.IN_PROGRESS || 0,
       icon: <MdChangeHistory />,
       bg: 'bg-amber-500',
     },
     {
       label: 'TODOS',
-      total: totals['todo'] || 0,
-      icon: <FaArrowsToDot />,
+      total: dashboardOverview?.tasks_by_status?.TO_DO || 0,
       bg: 'bg-pink-700',
     },
   ]
@@ -100,10 +103,10 @@ const Dashboard = () => {
       <td className='py-2 px-3'>
         <div className='flex items-center gap-3'>
           <div className='w-9 h-9 rounded-full bg-violet-700 text-white flex items-center justify-center text-sm'>
-            {getInitials(user?.name)}
+            {getInitials(user?.full_name)}
           </div>
           <div>
-            <p className='font-medium'>{user.name}</p>
+            <p className='font-medium'>{user.full_name}</p>
             <span className='text-xs text-gray-500'>{user?.role}</span>
           </div>
         </div>
@@ -154,7 +157,7 @@ const Dashboard = () => {
         <h4 className='text-xl text-gray-700 font-semibold mb-4'>
           Chart by Priority
         </h4>
-        <Chart />
+        <Chart data={dashboardOverview?.tasks_by_priority} />
       </div>
 
       {/* Tables */}
@@ -171,10 +174,46 @@ const Dashboard = () => {
           <DataTable
             title='Users'
             headers={['Full Name', 'Status', 'Created At']}
-            rows={summary.users}
+            rows={users?.data ?? []}
             renderRow={renderUserRow}
             defaultOpen
           />
+        </div>
+      </div>
+
+      {/* Recent Activities */}
+      <div className='w-full bg-white p-4 rounded shadow-sm'>
+        <h4 className='text-xl text-gray-700 font-semibold mb-4'>
+          Recent Activities
+        </h4>
+        <div className='space-y-2'>
+          {dashboardOverview?.recent_activities?.map((activity, i) => (
+            <div key={i} className='flex items-center justify-between p-2 border-b'>
+              <div>
+                <p className='text-sm text-gray-600'>{activity.content}</p>
+                <p className='text-xs text-gray-500'>{moment(activity.created_at).fromNow()}</p>
+              </div>
+              <div className='text-sm text-gray-500'>{activity.user?.name || 'Unknown'}</div>
+            </div>
+          )) || <p className='text-gray-500'>No recent activities</p>}
+        </div>
+      </div>
+
+      {/* Upcoming Deadlines */}
+      <div className='w-full bg-white p-4 rounded shadow-sm'>
+        <h4 className='text-xl text-gray-700 font-semibold mb-4'>
+          Upcoming Deadlines
+        </h4>
+        <div className='space-y-2'>
+          {dashboardOverview?.upcoming_deadlines?.map((deadline, i) => (
+            <div key={i} className='flex items-center justify-between p-2 border-b'>
+              <div>
+                <p className='text-base font-medium'>{deadline.title}</p>
+                <p className='text-sm text-gray-500'>Project: {deadline.project?.name || 'N/A'}</p>
+              </div>
+              <div className='text-sm text-gray-500'>{moment(deadline.date).format('MMM DD, YYYY')}</div>
+            </div>
+          )) || <p className='text-gray-500'>No upcoming deadlines</p>}
         </div>
       </div>
     </div>

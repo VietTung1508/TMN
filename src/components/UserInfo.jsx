@@ -15,7 +15,7 @@ const UserInfo = ({user}) => {
       <Popover className='relative'>
         <>
           <PopoverButton className='group inline-flex items-center outline-none'>
-            {/* <span>{getInitials(user?.full_name)}</span> */}
+            <span>{getInitials(user?.full_name)}</span>
           </PopoverButton>
 
           <Transition
@@ -31,7 +31,7 @@ const UserInfo = ({user}) => {
               <div className='flex items-center gap-4 rounded-lg shadow-lg bg-white p-8'>
                 <div className='w-16 h-16 bg-blue-600 rounded-full text-white flex items-center justify-center text-2xl '>
                   <span className='text-center font-bold'>
-                    {/* {getInitials(user?.full_name)} */}
+                    {getInitials(user?.full_name)}
                   </span>
                 </div>
                 <div className='flex flex-col gap-y-1'>

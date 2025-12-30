@@ -1074,3 +1074,46 @@ export const activitiesData = [
     by: 'Akwasi Asante',
   },
 ]
+
+export const notifications = [
+  {
+    id: 1,
+    title: 'Task Assigned',
+    message: 'You have been assigned to task "Fix login bug"',
+    date: '2025-12-30T10:00:00Z',
+    isRead: false,
+    type: 'task',
+  },
+  {
+    id: 2,
+    title: 'Task Completed',
+    message: 'Task "Update user profile" has been completed',
+    date: '2025-12-29T15:30:00Z',
+    isRead: true,
+    type: 'task',
+  },
+  {
+    id: 3,
+    title: 'New Comment',
+    message: 'John Doe commented on task "Implement payment gateway"',
+    date: '2025-12-29T12:00:00Z',
+    isRead: false,
+    type: 'comment',
+  },
+  {
+    id: 4,
+    title: 'Project Deadline',
+    message: 'Project "E-commerce Platform" is due in 3 days',
+    date: '2025-12-28T09:00:00Z',
+    isRead: false,
+    type: 'deadline',
+  },
+  {
+    id: 5,
+    title: 'Sprint Started',
+    message: 'Sprint "Q4 Release" has started',
+    date: '2025-12-27T08:00:00Z',
+    isRead: true,
+    type: 'sprint',
+  },
+]

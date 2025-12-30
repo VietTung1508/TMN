@@ -11,9 +11,9 @@ const RelatedTasks = () => {
       <div className='space-y-4'>
         {tasks.map((task) => (
           <div
-            key={task._id}
+            key={task.id}
             className='border border-gray-100 rounded-lg p-3 hover:bg-gray-50 transition'
-            onClick={() => navigate(`/task/${task._id}`)}
+            onClick={() => navigate(`/task/${task.id}`)}
           >
             <div className='flex items-center justify-between'>
               <h4 className='font-medium text-gray-800 truncate'>

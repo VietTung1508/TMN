@@ -27,9 +27,10 @@ export const taskApiSlice = apiSlice.injectEndpoints({
     }),
 
     updateTask: builder.mutation({
-      query: (id) => ({
+      query: ({id, ...body}) => ({
         url: `${AUTH_URL}/tasks/${id}`,
         method: 'PUT',
+        body,
       }),
     }),
 

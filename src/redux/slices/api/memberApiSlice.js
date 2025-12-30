@@ -5,7 +5,7 @@ const AUTH_URL = ''
 export const memberApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getMembers: builder.query({
-      query: ({page, perPage}) => ({
+      query: ({ page, perPage } = {page: 1, perPage: 8}) => ({
         url: `${AUTH_URL}/members`,
         params: {
           page,

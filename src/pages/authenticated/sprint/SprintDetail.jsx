@@ -88,7 +88,7 @@ const SprintDetail = () => {
         {sprint.tasks?.length ? (
           sprint.tasks.map((task, index) => (
             <div
-              key={task._id}
+              key={task.id}
               className={`flex justify-between items-center py-2 px-3 rounded-lg cursor-pointer ${
                 selected === index ? 'bg-blue-50' : ''
               }`}
@@ -124,7 +124,7 @@ const SprintDetail = () => {
 
               <Button
                 label='View Task'
-                onClick={() => navigate(`/task/${task._id}`)}
+                onClick={() => navigate(`/task/${task.id}`)}
                 className='mt-4 bg-blue-200 rounded-lg px-4 hover:bg-blue-100 cursor-pointer'
               />
             </div>

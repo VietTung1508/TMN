@@ -11,6 +11,7 @@ import Sprint from './pages/authenticated/sprint/Sprint'
 import Register from './pages/auth/Register'
 import Tasks from './pages/authenticated/task/Tasks'
 import TaskDetails from './pages/authenticated/task/TaskDetail'
+import Notification from './pages/authenticated/notification/Notification'
 
 function App() {
   return (
@@ -27,6 +28,7 @@ function App() {
           <Route path='/projects/:id' element={<ProjectDetail />} />
           <Route path='/sprint' element={<Sprint />} />
           <Route path='/sprint/:id' element={<SprintDetail />} />
+          <Route path='/notification' element={<Notification />} />
         </Route>
 
         <Route path='/login' element={<Login />} />

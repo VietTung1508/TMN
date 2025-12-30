@@ -12,6 +12,13 @@ export const authApiSlice = apiSlice.injectEndpoints({
       }),
     }),
 
+    getUser: builder.query({
+      query: () => ({
+        url: `${AUTH_URL}/me`,
+        method: 'GET',
+      }),
+    }),
+
     register: builder.mutation({
       query: (data) => ({
         url: `${AUTH_URL}/register`,
@@ -29,5 +36,5 @@ export const authApiSlice = apiSlice.injectEndpoints({
   }),
 })
 
-export const {useLoginMutation, useRegisterMutation, useLogoutMutation} =
+export const {useLoginMutation, useRegisterMutation, useLogoutMutation, useGetUserQuery} =
   authApiSlice

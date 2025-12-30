@@ -21,7 +21,11 @@ import {BGS, formatDate, PRIOTITYSTYELS} from '../../../utils'
 import {BiMessageAltDetail} from 'react-icons/bi'
 import UserInfo from '../../../components/UserInfo'
 import Button from '../../../components/Button'
-import {useGetTasksQuery} from '../../../redux/slices/api/taskApiSlice'
+import {
+  useGetTasksQuery,
+  useDeleteTaskMutation,
+} from '../../../redux/slices/api/taskApiSlice'
+import ConfirmatioDialog from '../../../components/Dialogs'
 
 const LISTS = ['TO_DO', 'IN_PROGRESS', 'COMPLETED']
 
@@ -46,6 +50,7 @@ const Tasks = () => {
   const navigate = useNavigate()
   const params = useParams()
   const {data: tasks, error, isLoading} = useGetTasksQuery()
+  const [deleteTask] = useDeleteTaskMutation()
   const taskColumns = [
     {
       key: 'title',
@@ -124,12 +129,24 @@ const Tasks = () => {
   const [preselectedStage, setPreselectedStage] = useState(LISTS[0])
   const [selected, setSelected] = useState(0)
   const [open, setOpen] = useState(false)
+  const [openEdit, setOpenEdit] = useState(false)
+  const [selectedTask, setSelectedTask] = useState(null)
+  const [openDialog, setOpenDialog] = useState(false)
+  const [selectedId, setSelectedId] = useState(null)
 
   const handleParamsChange = (newParams) => {
     setParamsApi((prev) => ({...prev, ...newParams}))
   }
 
-  const status = params?.status || ''
+  const deleteHandler = async () => {
+    try {
+      await deleteTask(selectedId).unwrap()
+      setOpenDialog(false)
+      setSelectedId(null)
+    } catch (error) {
+      console.error('Failed to delete task:', error)
+    }
+  }
 
   return isLoading ? (
     <div className='py-10'>
@@ -187,14 +204,19 @@ const Tasks = () => {
             <Table
               columns={taskColumns}
               data={tasks?.data}
-              onEdit={(item) => console.log('Edit', item)}
-              onDelete={(id) => console.log('Delete', id)}
+              onEdit={(item) => {
+                setSelectedTask(item)
+                setOpenEdit(true)
+              }}
+              onDelete={(id) => {
+                setSelectedId(id)
+                setOpenDialog(true)
+              }}
               currentPage={paramsApi.page}
               perPage={paramsApi.perPage}
               totalItems={tasks?.data.length}
               onPageChange={handleParamsChange}
               onRowClick={(row) => {
-                console.log(row)
                 navigate(`/task/${row.id}`)
               }}
             />
@@ -206,6 +228,13 @@ const Tasks = () => {
         open={open}
         setOpen={setOpen}
         preselectedStage={preselectedStage}
+      />
+
+      <ConfirmatioDialog
+        open={openDialog}
+        setOpen={setOpenDialog}
+        msg='Are you sure you want to delete this task?'
+        onClick={deleteHandler}
       />
     </div>
   )

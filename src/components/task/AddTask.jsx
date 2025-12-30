@@ -14,6 +14,7 @@ import {useGetProjectsQuery} from '../../redux/slices/api/projectApiSlice'
 import {
   useCreateTaskMutation,
   useGetTaskDetailQuery,
+  useUpdateTaskMutation,
 } from '../../redux/slices/api/taskApiSlice'
 
 const LISTS = ['TO_DO', 'IN_PROGRESS', 'COMPLETED']
@@ -60,6 +61,7 @@ const AddTask = ({
     }
   )
 
+  const [updateTaskMutation] = useUpdateTaskMutation()
   const [createTask] = useCreateTaskMutation()
 
   useEffect(() => {
@@ -133,7 +135,7 @@ const AddTask = ({
 
     try {
       if (isEdit && taskId) {
-        await updateTask({id: taskId, ...payload}).unwrap()
+        await updateTaskMutation({id: taskId, ...payload}).unwrap()
       } else {
         await createTask(payload).unwrap()
       }
