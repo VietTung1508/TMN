@@ -163,7 +163,7 @@ const Dashboard = () => {
           <DataTable
             title='Recent Tasks'
             headers={['Task Title', 'Priority', 'Assigned To', 'Created At']}
-            rows={tasks.data}
+            rows={tasks?.data ?? []}
             renderRow={renderTaskRow}
           />
         </div>

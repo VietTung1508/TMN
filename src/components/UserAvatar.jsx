@@ -13,6 +13,7 @@ import {useNavigate} from 'react-router-dom'
 import {getInitials} from '../utils'
 import {useLogoutMutation} from '../redux/slices/api/authApiSlice'
 import {logout} from '../redux/slices/authSlice'
+import {toast} from 'sonner'
 
 const UserAvatar = () => {
   const [open, setOpen] = useState(false)
